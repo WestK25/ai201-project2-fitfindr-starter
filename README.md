@@ -1,5 +1,50 @@
 # FitFindr
 
+## Portfolio overview
+
+A stateful AI shopping and styling assistant that turns a natural-language fashion request into a ranked secondhand listing, a wardrobe-aware outfit recommendation and a shareable fit card. Developed from the CodePath AI201 starter with mock shopping inventory and sourced trend context.
+
+**[Watch the demo](https://drive.google.com/file/d/1cwBPY42pi_oHp3Z9VzE9VN5SOEnPCBUv/view?usp=drivesdk)** · [Setup](#setup) · [Workflow](#multi-step-workflow) · [Test results](evidence/test_results.txt) · [Validation evidence](evidence/validation.md)
+
+| Technical focus | Implementation |
+| --- | --- |
+| Agent orchestration | Bounded state machine with explicit stage transitions and automatic tool-to-tool data flow |
+| Reliability | Input validation, structured model outputs, controlled errors and bounded search retries |
+| Personalization | Persistent explicit style preferences, wardrobe-aware recommendations and sourced trends |
+| Verification | 91 passing tests in the saved report, plus recorded live Groq and Gradio checks |
+
+### Agent workflow
+
+```mermaid
+flowchart LR
+    A[User request] --> B[Parse constraints]
+    B --> C[Search and rank]
+    C --> D{Match?}
+    D -->|Yes| E[Gather context]
+    D -->|No| F[Bounded retry]
+    F --> C
+    F -->|Exhausted| G[Actionable error]
+    E --> H[Suggest outfit]
+    H --> I[Create fit card]
+    I --> J[Gradio output]
+```
+
+### Engineering decisions and limitations
+
+- Keeps the selected listing and generated outfit in session state, so the user never re-enters intermediate results.
+- Uses deterministic parsing and search alongside Groq generation with constrained outputs and local validation.
+- Separates optional context failures from terminal workflow failures; relaxed search filters are disclosed to the user.
+- Migrated from an unavailable course-specified model to GPT-OSS after reviewing the failure and revalidating the workflow.
+- Uses 40 mock listings; it is not a live marketplace, and price comparisons are limited to the dataset.
+
+**Stack:** Python · Groq (GPT-OSS) · Gradio · pytest
+
+**Development context:** AI-assisted course implementation; the original report records the planning, Codex implementation and validation work, and personal review and acceptance decisions. Test counts refer to saved evidence, not a new test run.
+
+---
+
+*The complete original academic report follows, including setup, architecture, testing, known limitations and authorship disclosures. The portfolio overview is presentation-only.*
+
 A stateful secondhand-fashion agent for CodePath AI201 Project 2. Describe a piece, get a ranked mock listing, style it with your wardrobe, and generate a shareable fit card. It also compares asking prices, remembers explicit style preferences, retrieves verified Depop trend context, and retries empty searches with visible filter changes.
 
 Based on the [official CodePath starter](https://github.com/codepath/ai201-project2-fitfindr-starter). The 40 starter listings are mock inventory; the trend source is real. The original data files and utils/data_loader.py are preserved.
